@@ -6,7 +6,7 @@ MONA (Money Organizer &amp; Navigation Assistant) capstone project (Team DB16-G0
 Repositori proyek *capstone* **MONA (Money Organizer & Navigation Assistant)** untuk pembersihan data keuangan personal, evaluasi anggaran berbasis aturan **50/30/20**, deteksi pengeluaran berfrekuensi tinggi (*bocor halus* / *latte factor*), serta analisis arus kas dan proyeksi pengeluaran bulanan[cite: 4].
 
 - **Tim:** DB16-G003[cite: 4]
-- **Dataset Mentah:** BudgetWise Personal Finance Dataset (`budgetwise_finance_dataset.csv`)[cite: 4](https://www.kaggle.com/datasets/mohammedarfathr/budgetwise-personal-finance-dataset?select=budgetwise_finance_dataset.csv)
+- **Dataset Mentah:** BudgetWise Personal Finance Dataset (`budgetwise_finance_dataset.csv`)[Buka di Kaggle](https://www.kaggle.com/datasets/mohammedarfathr/budgetwise-personal-finance-dataset?select=budgetwise_finance_dataset.csv)
 - **Google Colab Notebook:** [Buka di Google Colab](https://colab.research.google.com/drive/1t90y464fS7WebQgiTrHwNzble931jn6h?usp=sharing)
 - **Periode Data:** Januari 2021 – Desember 2024[cite: 4]
 
