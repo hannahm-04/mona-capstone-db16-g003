@@ -7,7 +7,7 @@ Repositori proyek *capstone* **MONA (Money Organizer & Navigation Assistant)** u
 
 - **Tim:** DB16-G003[cite: 4]
 - **Dataset Mentah:** BudgetWise Personal Finance Dataset (`budgetwise_finance_dataset.csv`)[Buka di Kaggle](https://www.kaggle.com/datasets/mohammedarfathr/budgetwise-personal-finance-dataset?select=budgetwise_finance_dataset.csv)
-- **Google Colab Notebook:** [Buka di Google Colab](https://colab.research.google.com/drive/1t90y464fS7WebQgiTrHwNzble931jn6h?usp=sharing)
+- **Google Colab Notebook:** [Buka di Google Colab](https://colab.research.google.com/drive/1PkS-5ZHtSUq8ee7uOZj9zEOMRSibQE-O#scrollTo=7WQdnn3e15SZ)
 - **Periode Data:** Januari 2021 – Desember 2024[cite: 4]
 
 ---
