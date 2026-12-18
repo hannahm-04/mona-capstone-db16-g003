@@ -3,9 +3,9 @@ MONA (Money Organizer &amp; Navigation Assistant) capstone project (Team DB16-G0
 
 # Proyek Analisis Data: MONA (Money Organizer & Navigation Assistant)
 
-Repositori proyek *capstone* **MONA (Money Organizer & Navigation Assistant)** untuk pembersihan data keuangan personal, evaluasi anggaran berbasis aturan **50/30/20**, deteksi pengeluaran berfrekuensi tinggi (*bocor halus* / *latte factor*), serta analisis arus kas dan proyeksi pengeluaran bulanan[cite: 4].
+Repositori proyek *capstone* **MONA (Money Organizer & Navigation Assistant)** untuk pembersihan data keuangan personal, evaluasi anggaran berbasis aturan **50/30/20**, deteksi pengeluaran berfrekuensi tinggi (*bocor halus* / *latte factor*), serta analisis arus kas dan proyeksi pengeluaran bulanan.
 
-- **Tim:** DB16-G003[cite: 4]
+- **Tim:** DB16-G003.
 - **Dataset Mentah:** BudgetWise Personal Finance Dataset (`budgetwise_finance_dataset.csv`)[Buka di Kaggle](https://www.kaggle.com/datasets/mohammedarfathr/budgetwise-personal-finance-dataset?select=budgetwise_finance_dataset.csv)
 - **Google Colab Notebook:** [Buka di Google Colab](https://colab.research.google.com/drive/1PkS-5ZHtSUq8ee7uOZj9zEOMRSibQE-O#scrollTo=7WQdnn3e15SZ)
 - **Periode Data:** Januari 2021 – Desember 2024.
@@ -52,7 +52,7 @@ Dataset awal (`budgetwise_finance_dataset.csv`, **15.900 baris**, **9 kolom**) d
 ## Isi Repositori
 
 - `budgetwise_finance_dataset.csv` — Dataset keuangan personal mentah ([Raw URL GitHub](https://raw.githubusercontent.com/hannahm-04/mona-capstone-db16-g003/main/budgetwise_finance_dataset.csv))
-- `mona_budgetwise_cleaned.csv` — Dataset hasil pembersihan dan *feature engineering* ([Raw URL GitHub](https://raw.githubusercontent.com/hannahm-04/mona-capstone-db16-g003/main/mona_budgetwise_cleaned.csv))[cite: 3, 4]
+- `mona_budgetwise_cleaned.csv` — Dataset hasil pembersihan dan *feature engineering* ([Raw URL GitHub](https://raw.githubusercontent.com/hannahm-04/mona-capstone-db16-g003/main/mona_budgetwise_cleaned.csv)).
 - `DB16_G003_Data_Preprocessing_&_Cleaning.ipynb` — *Notebook* proses *data wrangling* & *feature engineering*
 - `requirements.txt` — Daftar *library* Python yang digunakan.
 - `README.md` — Dokumentasi proyek.
