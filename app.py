@@ -128,12 +128,126 @@ def load_and_clean_data():
 
     return df.sort_values("date").reset_index(drop=True)
 
+# =========================
+# Helper: Korelasi Masalah Bisnis
+# =========================
+def build_business_insights(
+    expense_df, total_income, total_expense, saving_rate, cut_pct=15, target_saving_rate=20.0
+):
+    if expense_df.empty or total_income <= 0:
+        return {
+            "top_category": "-",
+            "top_group": "-",
+            "headline": "Data belum cukup untuk menyimpulkan kategori pengeluaran tertinggi.",
+            "items": [],
+        }
+
+    cat_summary = (
+        expense_df.groupby(["category", "budget_group"])["amount"]
+        .agg(total="sum", count="count", mean="mean")
+        .sort_values("total", ascending=False)
+    )
+    top_cat, top_group = cat_summary.index[0]
+    top_row = cat_summary.iloc[0]
+    top_share_exp = (top_row["total"] / total_expense * 100) if total_expense > 0 else 0.0
+    top_share_inc = (top_row["total"] / total_income * 100)
+
+    saved_est = top_row["total"] * (cut_pct / 100.0)
+    proj_saving_rate = ((total_income - (total_expense - saved_est)) / total_income) * 100
+
+    if top_group == "Wants":
+        budget_interp = (
+            "Dominasi di pos **Wants** mengindikasikan tekanan anggaran lebih banyak dipicu "
+            "kebutuhan diskresioner/gaya hidup, sehingga paling realistis dijadikan tuas penghematan awal."
+        )
+        budget_level = "warning"
+    elif top_group == "Needs":
+        budget_interp = (
+            "Dominasi di pos **Needs** menunjukkan pengeluaran terbesar bersifat struktural/wajib. "
+            "Pemangkasan agresif berisiko tidak berkelanjutan; lebih tepat dioptimalkan lewat efisiensi biaya."
+        )
+        budget_level = "info"
+    else:
+        budget_interp = (
+            "Kategori tertinggi berada di pos **Savings**, yang mencerminkan alokasi akumulasi aset "
+            "selama periode terpilih."
+        )
+        budget_level = "success"
+
+    items = [
+        {
+            "level": budget_level,
+            "problem": "Evaluasi 50/30/20 & Sumber Pengeluaran Terbesar",
+            "answer": (
+                f"Kategori tertinggi adalah **{top_cat}** ({top_group}) sebesar **{top_row['total']:,.0f}** "
+                f"(**{top_share_exp:.1f}%** dari pengeluaran, **{top_share_inc:.1f}%** dari pemasukan). "
+                f"{budget_interp}"
+            ),
+        }
+    ]
+
+    freq_cat = expense_df["category"].value_counts().index[0]
+    weekend_mean = expense_df.loc[expense_df["is_weekend"], "amount"].mean()
+    weekday_mean = expense_df.loc[~expense_df["is_weekend"], "amount"].mean()
+    time_note = ""
+    if pd.notna(weekend_mean) and pd.notna(weekday_mean) and weekday_mean > 0:
+        diff_pct = ((weekend_mean - weekday_mean) / weekday_mean) * 100
+        time_note = (
+            f" Rata-rata transaksi *weekend* ({weekend_mean:,.0f}) tercatat {diff_pct:+.1f}% "
+            f"dibanding *weekday* ({weekday_mean:,.0f})."
+        )
+
+    items.append(
+        {
+            "level": "info",
+            "problem": "Deteksi 'Bocor Halus' & Pola Transaksi",
+            "answer": (
+                f"Frekuensi transaksi terbanyak ada pada **{freq_cat}**, sedangkan **{top_cat}** mencatat "
+                f"{int(top_row['count'])} transaksi (rata-rata {top_row['mean']:,.0f}/transaksi).{time_note} "
+                "Artinya, kontrol anggaran tidak cukup hanya memantau nominal besar sesekali, "
+                "tetapi juga batas per periode."
+            ),
+        }
+    )
+
+    gap_pct = target_saving_rate - saving_rate
+    if gap_pct > 0:
+        items.append(
+            {
+                "level": "error",
+                "problem": f"Gap Saving Rate terhadap Target {target_saving_rate:.0f}%",
+                "answer": (
+                    f"Saving Rate aktual **{saving_rate:.2f}%** (kurang **{gap_pct:.2f} poin** dari target). "
+                    f"Simulasi menekan **{top_cat}** sebesar **{cut_pct}%** (~{saved_est:,.0f}) menggeser "
+                    f"proyeksi Saving Rate ke **{proj_saving_rate:.2f}%**."
+                ),
+            }
+        )
+    else:
+        items.append(
+            {
+                "level": "success",
+                "problem": f"Pencapaian Target Saving Rate {target_saving_rate:.0f}%",
+                "answer": (
+                    f"Saving Rate aktual **{saving_rate:.2f}%** sudah memenuhi target; fokuskan evaluasi pada "
+                    f"menjaga **{top_cat}** agar tidak melebar saat terjadi lonjakan di periode berikutnya."
+                ),
+            }
+        )
+
+    return {
+        "top_category": top_cat,
+        "top_group": top_group,
+        "headline": f"Pengeluaran tertinggi: {top_cat} ({top_share_exp:.1f}% dari total pengeluaran)",
+        "items": items,
+    }
+
 df = load_and_clean_data()
 
 # =========================
 # 3. Sidebar Filter
 # =========================
-st.sidebar.title("🎛️ Filter Dashboard")
+st.sidebar.title("Filter Dashboard")
 st.sidebar.markdown("**MONA** — Tim `DB16-G003`")
 
 min_date = df["date"].min().date()
