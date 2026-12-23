@@ -143,7 +143,7 @@ def build_business_insights(
         return {
             "top_category": "-",
             "top_group": "-",
-            "headline": "Data belum cukup untuk menyimpulkan kategori pengeluaran tertinggi.",
+            "headline": "Data belum mencukupi untuk menentukan kategori pengeluaran terbesar.",
             "items": [],
         }
 
@@ -162,13 +162,19 @@ def build_business_insights(
 
     if top_group == "Wants":
         budget_level = "warning"
-        group_note = "keinginan/gaya hidup, jadi paling gampang dicoba dikurangi dulu"
+        group_note = (
+            "termasuk pengeluaran sekunder atau gaya hidup, sehingga paling realistis "
+            "untuk dikurangi terlebih dahulu"
+        )
     elif top_group == "Needs":
         budget_level = "info"
-        group_note = "kebutuhan utama, jadi lebih pas ditekan pelan-pelan lewat efisiensi"
+        group_note = (
+            "termasuk kebutuhan pokok, sehingga lebih tepat dioptimalkan secara bertahap "
+            "melalui efisiensi biaya"
+        )
     else:
         budget_level = "success"
-        group_note = "pos tabungan/aset"
+        group_note = "termasuk pos tabungan atau akumulasi aset"
 
     freq_cat = expense_df["category"].value_counts().index[0]
     weekend_mean = expense_df.loc[expense_df["is_weekend"], "amount"].mean()
@@ -177,50 +183,51 @@ def build_business_insights(
     if pd.notna(weekend_mean) and pd.notna(weekday_mean) and weekday_mean > 0:
         diff_pct = ((weekend_mean - weekday_mean) / weekday_mean) * 100
         time_note = (
-            f" Rata-rata belanja di akhir pekan ({weekend_mean:,.0f}) {diff_pct:+.1f}% "
-            f"dibanding hari biasa ({weekday_mean:,.0f})."
+            f" Rata-rata transaksi pada akhir pekan ({weekend_mean:,.0f}) tercatat "
+            f"{diff_pct:+.1f}% dibandingkan hari kerja ({weekday_mean:,.0f})."
         )
 
     gap_pct = target_saving_rate - saving_rate
     if gap_pct > 0:
         saving_level = "error"
         saving_answer = (
-            f"Dari pemasukan, sisa yang bisa ditabung sekarang **{saving_rate:.2f}%** "
-            f"(masih kurang **{gap_pct:.2f} poin** dari target {target_saving_rate:.0f}%). "
-            f"Kalau belanja **{top_cat}** bisa ditekan **{cut_pct}%** (~{saved_est:,.0f}), "
-            f"perkiraan porsi tabungan naik ke **{proj_saving_rate:.2f}%**."
+            f"Proporsi tabungan aktual berada pada {saving_rate:.2f}% dari pemasukan, "
+            f"masih kurang {gap_pct:.2f} poin persentase dari target {target_saving_rate:.0f}%. "
+            f"Apabila pengeluaran {top_cat} dapat ditekan sebesar {cut_pct}% (~{saved_est:,.0f}), "
+            f"perkiraan tingkat tabungan meningkat menjadi {proj_saving_rate:.2f}%."
         )
     else:
         saving_level = "success"
         saving_answer = (
-            f"Dari pemasukan, sisa yang bisa ditabung sekarang **{saving_rate:.2f}%** "
-            f"(sudah di atas target {target_saving_rate:.0f}%). Tinggal jaga **{top_cat}** "
-            "biar gak ikut melonjak di bulan depan."
+            f"Proporsi tabungan aktual berada pada {saving_rate:.2f}% dari pemasukan "
+            f"(sudah melampaui target {target_saving_rate:.0f}%). Disarankan untuk menjaga "
+            f"pengeluaran {top_cat} agar tidak meningkat tajam pada periode berikutnya."
         )
 
     items = [
         {
             "level": budget_level,
-            "problem": "Pos Pengeluaran Paling Menguras Dompet",
+            "problem": "Kategori Pengeluaran Terbesar",
             "answer": (
-                f"Uang paling banyak habis untuk **{top_cat}** (**{top_row['total']:,.0f}**, "
-                f"sekitar **{top_share_exp:.1f}%** dari pengeluaran atau **{top_share_inc:.1f}%** "
-                f"dari pemasukan). Ini termasuk {group_note}."
+                f"Pengeluaran terbesar tercatat pada kategori {top_cat} sebesar {top_row['total']:,.0f} "
+                f"(sekitar {top_share_exp:.1f}% dari total pengeluaran atau {top_share_inc:.1f}% "
+                f"dari pemasukan). Kategori ini {group_note}."
             ),
         },
         {
             "level": "info",
-            "problem": "Kebiasaan Jajan & 'Bocor Halus'",
+            "problem": "Frekuensi Transaksi & Pola Pengeluaran",
             "answer": (
-                f"Yang paling sering muncul transaksinya adalah **{freq_cat}**, sedangkan "
-                f"**{top_cat}** tercatat {int(top_row['count'])} kali (rata-rata {top_row['mean']:,.0f} "
-                f"per transaksi).{time_note} Artinya, ngatur uang gak cukup cuma ngecek tagihan "
-                "besar, tapi juga ngasih batas belanja per periode."
+                f"Kategori dengan frekuensi transaksi terbanyak adalah {freq_cat}, sedangkan "
+                f"{top_cat} tercatat sebanyak {int(top_row['count'])} transaksi "
+                f"(rata-rata {top_row['mean']:,.0f} per transaksi).{time_note} "
+                "Hal ini menunjukkan pengendalian anggaran perlu mencakup penetapan batas "
+                "pengeluaran per periode, bukan hanya pemantauan tagihan besar."
             ),
         },
         {
             "level": saving_level,
-            "problem": "Sisa Uang Buat Ditabung",
+            "problem": "Evaluasi Tingkat Tabungan",
             "answer": saving_answer,
         },
     ]
@@ -231,7 +238,6 @@ def build_business_insights(
         "headline": f"Pengeluaran terbesar: {top_cat} ({top_share_exp:.1f}% dari total pengeluaran)",
         "items": items,
     }
-
 
 df = load_and_clean_data()
 
