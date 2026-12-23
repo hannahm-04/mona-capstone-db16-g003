@@ -161,62 +161,14 @@ def build_business_insights(
     proj_saving_rate = ((total_income - (total_expense - saved_est)) / total_income) * 100
 
     if top_group == "Wants":
-        budget_interp = (
-            "Dominasi di pos **Wants** mengindikasikan tekanan anggaran lebih banyak dipicu "
-            "kebutuhan diskresioner/gaya hidup, sehingga paling realistis dijadikan tuas penghematan awal."
-        )
         budget_level = "warning"
+        group_note = "keinginan/gaya hidup, jadi paling gampang dicoba dikurangi dulu"
     elif top_group == "Needs":
-        budget_interp = (
-            "Dominasi di pos **Needs** menunjukkan pengeluaran terbesar bersifat struktural/wajib. "
-            "Pemangkasan agresif berisiko tidak berkelanjutan; lebih tepat dioptimalkan lewat efisiensi biaya."
-        )
         budget_level = "info"
+        group_note = "kebutuhan utama, jadi lebih pas ditekan pelan-pelan lewat efisiensi"
     else:
-        budget_interp = (
-            "Kategori tertinggi berada di pos **Savings**, yang mencerminkan alokasi akumulasi aset "
-            "selama periode terpilih."
-        )
         budget_level = "success"
-
-items = [
-        {
-            "level": budget_level,
-            "problem": "Pos Pengeluaran Paling Menguras Dompet",
-            "answer": (
-                f"Uang paling banyak habis untuk **{top_cat}** (sekitar **{top_share_exp:.1f}%** dari total "
-                f"pengeluaran, total **{top_row['total']:,.0f}**). Karena ini termasuk kebutuhan utama "
-                f"({top_group}), susah kalau langsung dipotong habis—lebih masuk akal dicari cara "
-                f"menekannya pelan-pelan, misalnya negosiasi harga atau berbagi biaya."
-            ),
-        },
-        {
-            "level": "info",
-            "problem": "Kebiasaan Jajan & 'Bocor Halus'",
-            "answer": (
-                f"Yang paling sering bikin tangan gatal transaksi adalah **{freq_cat}**, sementara "
-                f"**{top_cat}** muncul {int(top_row['count'])} kali (rata-rata {top_row['mean']:,.0f} per "
-                f"transaksi).{time_note} Intinya, ngatur uang itu bukan cuma ngecek tagihan gede, tapi juga "
-                f"ngasih batas belanja harian/mingguan."
-            ),
-        },
-        {
-            "level": (
-                "error" if (target_saving_rate - saving_rate) > 0 else "success"
-            ),
-            "problem": "Sisa Uang Buat Ditabung",
-            "answer": (
-                f"Dari pemasukan, sisa yang bisa ditabung sekarang **{saving_rate:.2f}%** "
-                f"(target idealnya minimal {target_saving_rate:.0f}%). "
-                + (
-                    f"Kalau belanja **{top_cat}** bisa ditekan **{cut_pct}%** (~{saved_est:,.0f}), "
-                    f"perkiraan porsi tabungan bisa naik ke **{proj_saving_rate:.2f}%**."
-                    if (target_saving_rate - saving_rate) > 0
-                    else f"Ini sudah aman di atas target; kuncinya jaga **{top_cat}** biar gak ikut melonjak di bulan depan."
-                ),
-            ),
-        },
-    ]
+        group_note = "pos tabungan/aset"
 
     freq_cat = expense_df["category"].value_counts().index[0]
     weekend_mean = expense_df.loc[expense_df["is_weekend"], "amount"].mean()
@@ -225,52 +177,58 @@ items = [
     if pd.notna(weekend_mean) and pd.notna(weekday_mean) and weekday_mean > 0:
         diff_pct = ((weekend_mean - weekday_mean) / weekday_mean) * 100
         time_note = (
-            f" Rata-rata transaksi *weekend* ({weekend_mean:,.0f}) tercatat {diff_pct:+.1f}% "
-            f"dibanding *weekday* ({weekday_mean:,.0f})."
+            f" Rata-rata belanja di akhir pekan ({weekend_mean:,.0f}) {diff_pct:+.1f}% "
+            f"dibanding hari biasa ({weekday_mean:,.0f})."
         )
-
-    items.append(
-        {
-            "level": "info",
-            "problem": "Deteksi 'Bocor Halus' & Pola Transaksi",
-            "answer": (
-                f"Frekuensi transaksi terbanyak ada pada **{freq_cat}**, sedangkan **{top_cat}** mencatat "
-                f"{int(top_row['count'])} transaksi (rata-rata {top_row['mean']:,.0f}/transaksi).{time_note} "
-                "Artinya, kontrol anggaran tidak cukup hanya memantau nominal besar sesekali, "
-                "tetapi juga batas per periode."
-            ),
-        }
-    )
 
     gap_pct = target_saving_rate - saving_rate
     if gap_pct > 0:
-        items.append(
-            {
-                "level": "error",
-                "problem": f"Gap Saving Rate terhadap Target {target_saving_rate:.0f}%",
-                "answer": (
-                    f"Saving Rate aktual **{saving_rate:.2f}%** (kurang **{gap_pct:.2f} poin** dari target). "
-                    f"Simulasi menekan **{top_cat}** sebesar **{cut_pct}%** (~{saved_est:,.0f}) menggeser "
-                    f"proyeksi Saving Rate ke **{proj_saving_rate:.2f}%**."
-                ),
-            }
+        saving_level = "error"
+        saving_answer = (
+            f"Dari pemasukan, sisa yang bisa ditabung sekarang **{saving_rate:.2f}%** "
+            f"(masih kurang **{gap_pct:.2f} poin** dari target {target_saving_rate:.0f}%). "
+            f"Kalau belanja **{top_cat}** bisa ditekan **{cut_pct}%** (~{saved_est:,.0f}), "
+            f"perkiraan porsi tabungan naik ke **{proj_saving_rate:.2f}%**."
         )
     else:
-        items.append(
-            {
-                "level": "success",
-                "problem": f"Pencapaian Target Saving Rate {target_saving_rate:.0f}%",
-                "answer": (
-                    f"Saving Rate aktual **{saving_rate:.2f}%** sudah memenuhi target; fokuskan evaluasi pada "
-                    f"menjaga **{top_cat}** agar tidak melebar saat terjadi lonjakan di periode berikutnya."
-                ),
-            }
+        saving_level = "success"
+        saving_answer = (
+            f"Dari pemasukan, sisa yang bisa ditabung sekarang **{saving_rate:.2f}%** "
+            f"(sudah di atas target {target_saving_rate:.0f}%). Tinggal jaga **{top_cat}** "
+            "biar gak ikut melonjak di bulan depan."
         )
+
+    items = [
+        {
+            "level": budget_level,
+            "problem": "Pos Pengeluaran Paling Menguras Dompet",
+            "answer": (
+                f"Uang paling banyak habis untuk **{top_cat}** (**{top_row['total']:,.0f}**, "
+                f"sekitar **{top_share_exp:.1f}%** dari pengeluaran atau **{top_share_inc:.1f}%** "
+                f"dari pemasukan). Ini termasuk {group_note}."
+            ),
+        },
+        {
+            "level": "info",
+            "problem": "Kebiasaan Jajan & 'Bocor Halus'",
+            "answer": (
+                f"Yang paling sering muncul transaksinya adalah **{freq_cat}**, sedangkan "
+                f"**{top_cat}** tercatat {int(top_row['count'])} kali (rata-rata {top_row['mean']:,.0f} "
+                f"per transaksi).{time_note} Artinya, ngatur uang gak cukup cuma ngecek tagihan "
+                "besar, tapi juga ngasih batas belanja per periode."
+            ),
+        },
+        {
+            "level": saving_level,
+            "problem": "Sisa Uang Buat Ditabung",
+            "answer": saving_answer,
+        },
+    ]
 
     return {
         "top_category": top_cat,
         "top_group": top_group,
-        "headline": f"Pengeluaran tertinggi: {top_cat} ({top_share_exp:.1f}% dari total pengeluaran)",
+        "headline": f"Pengeluaran terbesar: {top_cat} ({top_share_exp:.1f}% dari total pengeluaran)",
         "items": items,
     }
 
