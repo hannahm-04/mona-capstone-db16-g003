@@ -10,10 +10,9 @@ import seaborn as sns
 st.set_page_config(
     page_title="MONA - Personal Finance Dashboard",
     page_icon="💸",
-    layout="wide"
+    layout="wide",
 )
 
-# Tema warna
 sns.set_theme(style="whitegrid")
 PASTEL_PALETTE = {
     "Income": "#6BAED6",
@@ -21,15 +20,19 @@ PASTEL_PALETTE = {
     "Needs": "#74C0FC",
     "Wants": "#F783AC",
     "Savings": "#63E6BE",
-    "Target": "#CED4DA"
+    "Target": "#CED4DA",
 }
+
 
 # =========================
 # 2. Load & Cleaning Data
 # =========================
 @st.cache_data
 def load_and_clean_data():
-    url = "https://raw.githubusercontent.com/hannahm-04/mona-capstone-db16-g003/main/budgetwise_finance_dataset.csv"
+    url = (
+        "https://raw.githubusercontent.com/hannahm-04/mona-capstone-db16-g003/"
+        "main/budgetwise_finance_dataset.csv"
+    )
     df = pd.read_csv(url)
 
     # 1. Hapus duplikat penuh & kolom tidak relevan
@@ -49,7 +52,7 @@ def load_and_clean_data():
         "health": "Health", "helth": "Health",
         "savings": "Savings", "saving": "Savings",
         "others": "Others", "other": "Others", "misc": "Others",
-        "salary": "Salary", "bonus": "Bonus", "freelance": "Freelance", "investment": "Investment"
+        "salary": "Salary", "bonus": "Bonus", "freelance": "Freelance", "investment": "Investment",
     }
     df["category"] = df["category"].astype(str).str.strip().str.lower().map(category_map)
 
@@ -58,7 +61,7 @@ def load_and_clean_data():
         "card": "Card", "crd": "Card",
         "cash": "Cash", "csh": "Cash",
         "bank transfer": "Bank Transfer", "bank transfr": "Bank Transfer",
-        "banktransfer": "Bank Transfer", "bank_transfer": "Bank Transfer"
+        "banktransfer": "Bank Transfer", "bank_transfer": "Bank Transfer",
     }
     df["payment_mode"] = df["payment_mode"].astype(str).str.strip().str.lower().map(payment_map)
 
@@ -72,7 +75,7 @@ def load_and_clean_data():
         "kol": "Kolkata", "kolkata": "Kolkata",
         "luc": "Lucknow", "lucknow": "Lucknow",
         "mum": "Mumbai", "mumbai": "Mumbai",
-        "pun": "Pune", "pune": "Pune"
+        "pun": "Pune", "pune": "Pune",
     }
     df["location"] = df["location"].astype(str).str.strip().str.lower().map(location_map)
 
@@ -92,10 +95,11 @@ def load_and_clean_data():
 
     # 4. Bersihkan nominal
     df["amount"] = pd.to_numeric(
-        df["amount"].astype(str)
+        df["amount"]
+        .astype(str)
         .str.replace(r"(?i)rs\.?", "", regex=True)
         .str.replace(r"[^\d.-]", "", regex=True),
-        errors="coerce"
+        errors="coerce",
     )
 
     # 5. Tangani missing values
@@ -114,12 +118,12 @@ def load_and_clean_data():
         "Food": "Needs", "Rent": "Needs", "Utilities": "Needs",
         "Health": "Needs", "Education": "Needs",
         "Travel": "Wants", "Entertainment": "Wants", "Others": "Wants",
-        "Savings": "Savings"
+        "Savings": "Savings",
     }
     df["budget_group"] = np.where(
         df["transaction_type"] == "Income",
         "Income",
-        df["category"].map(expense_budget_map)
+        df["category"].map(expense_budget_map),
     )
     df["year_month"] = df["date"].dt.to_period("M").astype(str)
     df["day_name"] = df["date"].dt.day_name()
@@ -127,6 +131,7 @@ def load_and_clean_data():
     df["is_payday_period"] = (df["date"].dt.day <= 5) | (df["date"].dt.day >= 25)
 
     return df.sort_values("date").reset_index(drop=True)
+
 
 # =========================
 # Helper: Korelasi Masalah Bisnis
@@ -242,6 +247,7 @@ def build_business_insights(
         "items": items,
     }
 
+
 df = load_and_clean_data()
 
 # =========================
@@ -257,7 +263,7 @@ date_range = st.sidebar.date_input(
     "Rentang Tanggal",
     value=(min_date, max_date),
     min_value=min_date,
-    max_value=max_date
+    max_value=max_date,
 )
 
 if len(date_range) == 2:
@@ -269,22 +275,21 @@ all_payments = sorted(df["payment_mode"].unique().tolist())
 selected_payments = st.sidebar.multiselect(
     "Metode Pembayaran",
     options=all_payments,
-    default=all_payments
+    default=all_payments,
 )
 
 all_locations = sorted(df["location"].unique().tolist())
 selected_locations = st.sidebar.multiselect(
     "Lokasi",
     options=all_locations,
-    default=all_locations
+    default=all_locations,
 )
 
-# Terapkan filter
 filtered_df = df[
-    (df["date"].dt.date >= start_date) &
-    (df["date"].dt.date <= end_date) &
-    (df["payment_mode"].isin(selected_payments)) &
-    (df["location"].isin(selected_locations))
+    (df["date"].dt.date >= start_date)
+    & (df["date"].dt.date <= end_date)
+    & (df["payment_mode"].isin(selected_payments))
+    & (df["location"].isin(selected_locations))
 ].copy()
 
 expense_df = filtered_df[filtered_df["transaction_type"] == "Expense"].copy()
@@ -329,7 +334,7 @@ comparison = pd.DataFrame({
     "Nominal Aktual": budget_totals,
     "Aktual (%)": budget_ratio,
     "Target (%)": target_ratio,
-    "Selisih (poin %)": budget_ratio - target_ratio
+    "Selisih (poin %)": budget_ratio - target_ratio,
 })
 
 c1, c2 = st.columns([1.2, 1])
@@ -337,8 +342,8 @@ with c1:
     fig, ax = plt.subplots(figsize=(7, 4))
     x = np.arange(len(comparison.index))
     width = 0.35
-    ax.bar(x - width/2, comparison["Aktual (%)"], width, label="Aktual (%)", color="#74C0FC")
-    ax.bar(x + width/2, comparison["Target (%)"], width, label="Target 50/30/20 (%)", color="#CED4DA")
+    ax.bar(x - width / 2, comparison["Aktual (%)"], width, label="Aktual (%)", color="#74C0FC")
+    ax.bar(x + width / 2, comparison["Target (%)"], width, label="Target 50/30/20 (%)", color="#CED4DA")
     ax.set_xticks(x)
     ax.set_xticklabels(comparison.index)
     ax.set_ylabel("Persentase dari Income (%)")
@@ -353,9 +358,9 @@ with c2:
             "Nominal Aktual": "{:,.0f}",
             "Aktual (%)": "{:.2f}%",
             "Target (%)": "{:.0f}%",
-            "Selisih (poin %)": "{:+.2f}%"
+            "Selisih (poin %)": "{:+.2f}%",
         }),
-        use_container_width=True
+        width="stretch",
     )
     st.info(
         "Catatan: Pos **Savings** pada tabel merupakan alokasi yang tercatat sebagai kategori transaksi. "
@@ -406,7 +411,12 @@ with tab2:
         st.pyplot(fig)
 
     with col_b:
-        pay_avg = expense_df.groupby("payment_mode")["amount"].mean().sort_values(ascending=False).reset_index()
+        pay_avg = (
+            expense_df.groupby("payment_mode")["amount"]
+            .mean()
+            .sort_values(ascending=False)
+            .reset_index()
+        )
         fig, ax = plt.subplots(figsize=(6.5, 4))
         sns.barplot(data=pay_avg, x="payment_mode", y="amount", color="#63E6BE", ax=ax)
         ax.set_title("Rata-rata Nominal per Metode Pembayaran")
@@ -421,7 +431,15 @@ with tab3:
         weekend_avg = expense_df.groupby("is_weekend")["amount"].mean().reset_index()
         weekend_avg["Label"] = weekend_avg["is_weekend"].map({False: "Weekday", True: "Weekend"})
         fig, ax = plt.subplots(figsize=(6, 4))
-        sns.barplot(data=weekend_avg, x="Label", y="amount", palette=["#74C0FC", "#F783AC"], ax=ax)
+        sns.barplot(
+            data=weekend_avg,
+            x="Label",
+            y="amount",
+            hue="Label",
+            palette=["#74C0FC", "#F783AC"],
+            legend=False,
+            ax=ax,
+        )
         ax.set_title("Rata-rata Pengeluaran: Weekday vs Weekend")
         ax.set_xlabel("")
         ax.set_ylabel("Rata-rata Nominal")
@@ -430,9 +448,19 @@ with tab3:
 
     with col_b:
         payday_avg = expense_df.groupby("is_payday_period")["amount"].mean().reset_index()
-        payday_avg["Label"] = payday_avg["is_payday_period"].map({False: "Non-Payday", True: "Payday (Tgl 25–5)"})
+        payday_avg["Label"] = payday_avg["is_payday_period"].map(
+            {False: "Non-Payday", True: "Payday (Tgl 25–5)"}
+        )
         fig, ax = plt.subplots(figsize=(6, 4))
-        sns.barplot(data=payday_avg, x="Label", y="amount", palette=["#CED4DA", "#63E6BE"], ax=ax)
+        sns.barplot(
+            data=payday_avg,
+            x="Label",
+            y="amount",
+            hue="Label",
+            palette=["#CED4DA", "#63E6BE"],
+            legend=False,
+            ax=ax,
+        )
         ax.set_title("Rata-rata Pengeluaran: Non-Payday vs Payday")
         ax.set_xlabel("")
         ax.set_ylabel("Rata-rata Nominal")
@@ -455,9 +483,15 @@ monthly_trend = (
 
 fig, ax = plt.subplots(figsize=(12, 4.5))
 if "Income" in monthly_trend.columns:
-    ax.plot(monthly_trend["year_month"], monthly_trend["Income"], marker="o", label="Income", color="#6BAED6", linewidth=2)
+    ax.plot(
+        monthly_trend["year_month"], monthly_trend["Income"],
+        marker="o", label="Income", color="#6BAED6", linewidth=2
+    )
 if "Expense" in monthly_trend.columns:
-    ax.plot(monthly_trend["year_month"], monthly_trend["Expense"], marker="o", label="Expense", color="#F28B82", linewidth=2)
+    ax.plot(
+        monthly_trend["year_month"], monthly_trend["Expense"],
+        marker="o", label="Expense", color="#F28B82", linewidth=2
+    )
 
 ax.set_title("Tren Arus Kas Bulanan (2021–2024)")
 ax.set_xlabel("Bulan")
@@ -467,5 +501,63 @@ ax.legend()
 plt.tight_layout()
 st.pyplot(fig)
 
+st.divider()
+
+# =========================
+# 8. Interpretasi & Rekomendasi
+# =========================
+st.subheader("4. Interpretasi & Rekomendasi (Terkait Masalah Bisnis)")
+
+cut_pct = st.slider(
+    "Simulasi pemangkasan kategori teratas (%)",
+    min_value=5,
+    max_value=40,
+    value=15,
+    step=5,
+)
+
+insights = build_business_insights(
+    expense_df, total_income, total_expense, saving_rate, cut_pct=cut_pct
+)
+
+st.markdown(f"**Ringkasan Utama:** {insights['headline']}")
+for item in insights["items"]:
+    text = f"**[{item['problem']}]** {item['answer']}"
+    if item["level"] == "warning":
+        st.warning(text)
+    elif item["level"] == "error":
+        st.error(text)
+    elif item["level"] == "success":
+        st.success(text)
+    else:
+        st.info(text)
+
+top3_exp = (
+    expense_df.groupby(["category", "budget_group"])["amount"]
+    .sum()
+    .sort_values(ascending=False)
+    .head(3)
+    .reset_index()
+)
+top3_exp["Share Pengeluaran (%)"] = top3_exp["amount"] / total_expense * 100
+top3_exp[f"Estimasi Hemat ({cut_pct}%)"] = np.where(
+    top3_exp["budget_group"] == "Wants",
+    top3_exp["amount"] * (cut_pct / 100.0),
+    0.0,
+)
+
+st.dataframe(
+    top3_exp.rename(columns={
+        "category": "Kategori",
+        "budget_group": "Kelompok 50/30/20",
+        "amount": "Total Pengeluaran",
+    }).style.format({
+        "Total Pengeluaran": "{:,.0f}",
+        "Share Pengeluaran (%)": "{:.1f}%",
+        f"Estimasi Hemat ({cut_pct}%)": "{:,.0f}",
+    }),
+    width="stretch",
+)
+
 with st.expander("Lihat Tabel Data Transaksi (Hasil Cleaning)"):
-    st.dataframe(filtered_df.head(200), use_container_width=True)
+    st.dataframe(filtered_df.head(200), width="stretch")
