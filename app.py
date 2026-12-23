@@ -179,16 +179,43 @@ def build_business_insights(
         )
         budget_level = "success"
 
-    items = [
+items = [
         {
             "level": budget_level,
-            "problem": "Evaluasi 50/30/20 & Sumber Pengeluaran Terbesar",
+            "problem": "Pos Pengeluaran Paling Menguras Dompet",
             "answer": (
-                f"Kategori tertinggi adalah **{top_cat}** ({top_group}) sebesar **{top_row['total']:,.0f}** "
-                f"(**{top_share_exp:.1f}%** dari pengeluaran, **{top_share_inc:.1f}%** dari pemasukan). "
-                f"{budget_interp}"
+                f"Uang paling banyak habis untuk **{top_cat}** (sekitar **{top_share_exp:.1f}%** dari total "
+                f"pengeluaran, total **{top_row['total']:,.0f}**). Karena ini termasuk kebutuhan utama "
+                f"({top_group}), susah kalau langsung dipotong habis—lebih masuk akal dicari cara "
+                f"menekannya pelan-pelan, misalnya negosiasi harga atau berbagi biaya."
             ),
-        }
+        },
+        {
+            "level": "info",
+            "problem": "Kebiasaan Jajan & 'Bocor Halus'",
+            "answer": (
+                f"Yang paling sering bikin tangan gatal transaksi adalah **{freq_cat}**, sementara "
+                f"**{top_cat}** muncul {int(top_row['count'])} kali (rata-rata {top_row['mean']:,.0f} per "
+                f"transaksi).{time_note} Intinya, ngatur uang itu bukan cuma ngecek tagihan gede, tapi juga "
+                f"ngasih batas belanja harian/mingguan."
+            ),
+        },
+        {
+            "level": (
+                "error" if (target_saving_rate - saving_rate) > 0 else "success"
+            ),
+            "problem": "Sisa Uang Buat Ditabung",
+            "answer": (
+                f"Dari pemasukan, sisa yang bisa ditabung sekarang **{saving_rate:.2f}%** "
+                f"(target idealnya minimal {target_saving_rate:.0f}%). "
+                + (
+                    f"Kalau belanja **{top_cat}** bisa ditekan **{cut_pct}%** (~{saved_est:,.0f}), "
+                    f"perkiraan porsi tabungan bisa naik ke **{proj_saving_rate:.2f}%**."
+                    if (target_saving_rate - saving_rate) > 0
+                    else f"Ini sudah aman di atas target; kuncinya jaga **{top_cat}** biar gak ikut melonjak di bulan depan."
+                ),
+            ),
+        },
     ]
 
     freq_cat = expense_df["category"].value_counts().index[0]
