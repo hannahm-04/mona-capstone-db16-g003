@@ -549,6 +549,3 @@ st.dataframe(
     }),
     width="stretch",
 )
-
-with st.expander("Lihat Tabel Data Transaksi (Hasil Cleaning)"):
-    st.dataframe(filtered_df.head(200), width="stretch")
