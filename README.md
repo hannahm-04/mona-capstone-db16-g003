@@ -10,7 +10,7 @@ Repositori proyek *capstone* **MONA (Money Organizer & Navigation Assistant)** u
 ## Tautan Proyek
 - **Dataset Mentah:** BudgetWise Personal Finance Dataset (`budgetwise_finance_dataset.csv`) — [Buka di Kaggle](https://www.kaggle.com/datasets/mohammedarfathr/budgetwise-personal-finance-dataset?select=budgetwise_finance_dataset.csv)
 - **Google Colab Notebook:** [Buka di Google Colab](https://colab.research.google.com/drive/1PkS-5ZHtSUq8ee7uOZj9zEOMRSibQE-O)
-- **Streamlit Dashboard:** [Link Streamlit](tambahkan tautan setelah deploy)*
+- **Streamlit Dashboard:** [Link Streamlit](https://mona-capstone-db16-g003-f2udqnthwbqxhlfggvpjnr.streamlit.app/)*
 - **Presentasi (PPT):** [Buka di Canva](tambahkan tautan Canva)*
 - **Video Presentasi:** [Link Video Presentasi](tambahkan tautan video)*
 
