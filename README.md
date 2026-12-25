@@ -3,9 +3,9 @@
 Repositori proyek *capstone* **MONA (Money Organizer & Navigation Assistant)** untuk pembersihan data keuangan personal, evaluasi anggaran berbasis aturan **50/30/20**, deteksi pengeluaran berfrekuensi tinggi (*bocor halus* / *latte factor*), serta analisis arus kas dan proyeksi pengeluaran bulanan.
 
 ## Anggota Tim (`DB16-G003`)
-- **Hanna Hanifa Maulidina** (`B26B16D007`) — Data Preprocessing Specialist
-- **Hafiyyan Faza Pratama** (`B26B16D012`) — Project Manager & QA
-- **Johanes Rafael** (`B26B16D013`) — Exploratory Data Analyst
+- **Hanna Hanifa Maulidina** (`B26B16D007`)
+- **Hafiyyan Faza Pratama** (`B26B16D012`)
+- **Johanes Rafael** (`B26B16D013`)
 
 ## Tautan Proyek
 - **Dataset Mentah:** BudgetWise Personal Finance Dataset (`budgetwise_finance_dataset.csv`) — [Buka di Kaggle](https://www.kaggle.com/datasets/mohammedarfathr/budgetwise-personal-finance-dataset?select=budgetwise_finance_dataset.csv)
