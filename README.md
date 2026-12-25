@@ -1,23 +1,37 @@
-# mona-capstone-db16-g003
-MONA (Money Organizer &amp; Navigation Assistant) capstone project (Team DB16-G003): personal finance data cleaning, 50/30/20 budget analysis &amp; dashboard.
-
 # Proyek Analisis Data: MONA (Money Organizer & Navigation Assistant)
 
 Repositori proyek *capstone* **MONA (Money Organizer & Navigation Assistant)** untuk pembersihan data keuangan personal, evaluasi anggaran berbasis aturan **50/30/20**, deteksi pengeluaran berfrekuensi tinggi (*bocor halus* / *latte factor*), serta analisis arus kas dan proyeksi pengeluaran bulanan.
 
-- **Tim:** DB16-G003.
-- **Dataset Mentah:** BudgetWise Personal Finance Dataset (`budgetwise_finance_dataset.csv`)[Buka di Kaggle](https://www.kaggle.com/datasets/mohammedarfathr/budgetwise-personal-finance-dataset?select=budgetwise_finance_dataset.csv)
-- **Google Colab Notebook:** [Buka di Google Colab](https://colab.research.google.com/drive/1PkS-5ZHtSUq8ee7uOZj9zEOMRSibQE-O?usp=sharing)
-- **Streamlit:** [Link Streamlit]()
-- **PPT:** [Buka di Canva]()
-- **Video Presentasi:** [Link Video Presentasi]()
+## Anggota Tim (`DB16-G003`)
+- **Hanna Hanifa Maulidina** (`B26B16D007`) — Data Preprocessing Specialist
+- **Hafiyyan Faza Pratama** (`B26B16D012`) — Project Manager & QA
+- **Johanes Rafael** (`B26B16D013`) — Exploratory Data Analyst
+
+## Tautan Proyek
+- **Dataset Mentah:** BudgetWise Personal Finance Dataset (`budgetwise_finance_dataset.csv`) — [Buka di Kaggle](https://www.kaggle.com/datasets/mohammedarfathr/budgetwise-personal-finance-dataset?select=budgetwise_finance_dataset.csv)
+- **Google Colab Notebook:** [Buka di Google Colab](https://colab.research.google.com/drive/1PkS-5ZHtSUq8ee7uOZj9zEOMRSibQE-O)
+- **Streamlit Dashboard:** [Link Streamlit](tambahkan tautan setelah deploy)*
+- **Presentasi (PPT):** [Buka di Canva](tambahkan tautan Canva)*
+- **Video Presentasi:** [Link Video Presentasi](tambahkan tautan video)*
+
+---
+
+## Fitur Utama
+- **Data Cleaning & Feature Engineering:** Standardisasi kategori, metode pembayaran, lokasi, parsing format tanggal campuran, pembersihan nominal, penghapusan duplikat/outlier, serta pemetaan kelompok `Needs`, `Wants`, `Savings`, akhir pekan, dan periode gajian.
+- **Analisis & Visualisasi (Colab & Streamlit):**
+  - KPI utama (*Total Income*, *Total Expense*, *Net Cashflow*, *Saving Rate*)
+  - Perbandingan proporsi aktual terhadap target **50/30/20**
+  - Frekuensi vs nominal transaksi, metode pembayaran, serta pola *weekday/weekend* dan *payday*
+  - Tren arus kas bulanan
+  - Ringkasan interpretasi, simulasi pemangkasan kategori teratas, dan rekomendasi berbahasa baku
+- **Dokumentasi Perencanaan:** *Project Plan* tim tersedia pada berkas PDF di repositori.
 
 ---
 
 ## Problem Statement & Pertanyaan Bisnis
 
 ### 1. Problem Statement (5W+1H & SMART)
-- **What & Why:** Individu (khususnya Mahasiswa dan perantau Muda) sering kesulitan mengendalikan arus kas bulanan akibat akumulasi pengeluaran kecil berfrekuensi tinggi (*bocor halus* / *latte factor*) serta pencatatan keuangan yang pasif tanpa evaluasi standar anggaran **50/30/20**.
+- **What & Why:** Individu (khususnya mahasiswa dan perantau muda) sering kesulitan mengendalikan arus kas bulanan akibat akumulasi pengeluaran kecil berfrekuensi tinggi (*bocor halus* / *latte factor*) serta pencatatan keuangan yang pasif tanpa evaluasi standar anggaran **50/30/20**.
 - **Who, Where & When:** Transaksi keuangan personal lintas kategori dan metode pembayaran (`UPI`, `Card`, `Cash`, `Bank Transfer`) pada periode **2021–2024**, terutama saat akhir pekan (*weekend*) dan periode gajian (*payday*).
 - **How (SMART Goal):** Mengolah dan membersihkan dataset `budgetwise_finance_dataset.csv` menggunakan Python (`pandas`) menjadi data siap analisis untuk mengukur rasio **50/30/20**, *Saving Rate*, *Net Cashflow*, pola *bocor halus*, dan proyeksi pengeluaran bulanan.
 
@@ -28,36 +42,13 @@ Repositori proyek *capstone* **MONA (Money Organizer & Navigation Assistant)** u
 
 ---
 
-## Ringkasan Data Wrangling & Feature Engineering
-
-Dataset awal (`budgetwise_finance_dataset.csv`, **15.900 baris**, **9 kolom**) dibersihkan dan diperkaya melalui tahapan berikut:
-
-1. **Penghapusan Duplikasi & Kolom Tidak Relevan:** Menghapus **900 baris duplikat penuh** (sebelum menghapus ID) serta menghapus kolom `transaction_id`, `user_id`, dan `notes`.
-2. **Standardisasi Format Teks, Tanggal, & Nominal:**
-   - Menyeragamkan `transaction_type`, `category`, `payment_mode`, dan `location` serta memperbaiki *typo* dan singkatan.
-   - Mengonversi 4 format tanggal campuran (`YYYY-MM-DD`, `MM/DD/YYYY`, `DD-MM-YY`, `DD-MM-YYYY`) menjadi `datetime64`.
-   - Membersihkan awalan `Rs.` terlebih dahulu (agar titik tidak terbaca sebagai desimal) dan simbol mata uang lain (`₹`, `$`, `INR`) pada `amount` menjadi `float`.
-3. **Penanganan *Missing Values* & *Inaccurate Values*:**
-   - Menghapus baris dengan `date` atau `amount` kosong, lalu mengisi nilai kosong pada `category` dengan `'Others'` serta `payment_mode` dan `location` dengan `'Unknown'`.
-   - Meng-absolutkan nilai negatif pada `amount`, menghapus nilai `0`, serta menghapus *outlier dummy* ekstrem (`999.999` dan `999.999.999`).
-4. **Feature Engineering:**
-   - `budget_group`: Mengelompokkan transaksi menjadi `Income` (diprioritaskan lebih dulu untuk `transaction_type == 'Income'`), `Needs`, `Wants`, dan `Savings`.
-   - `year_month`, `day_name`, `is_weekend` (`dayofweek >= 5`), dan `is_payday_period` (`day <= 5` atau `day >= 25`).
-
-**Hasil Dataset Bersih (`mona_budgetwise_cleaned.csv`):**
-- **Jumlah baris:** 14.040 (11.903 `Expense` dan 2.137 `Income`).
-- **Jumlah kolom:** 11.
-- **Missing values:** 0 di seluruh kolom.
-
----
-
-## Isi Repositori
-
-- `budgetwise_finance_dataset.csv` — Dataset keuangan personal mentah ([Raw URL GitHub](https://raw.githubusercontent.com/hannahm-04/mona-capstone-db16-g003/main/budgetwise_finance_dataset.csv))
-- `mona_budgetwise_cleaned.csv` — Dataset hasil pembersihan dan *feature engineering* ([Raw URL GitHub](https://raw.githubusercontent.com/hannahm-04/mona-capstone-db16-g003/main/mona_budgetwise_cleaned.csv)).
-- `DB16_G003_Data_Preprocessing_&_Cleaning.ipynb` — *Notebook* proses *data wrangling* & *feature engineering*
-- `requirements.txt` — Daftar *library* Python yang digunakan.
-- `README.md` — Dokumentasi proyek.
+## Struktur Repositori
+- `app.py` — Aplikasi dashboard interaktif Streamlit
+- `DB16_G003_Data_Preprocessing_*.ipynb` — Notebook Google Colab (*cleaning*, EDA, dan rekomendasi)
+- `budgetwise_finance_dataset.csv` — Dataset mentah transaksi keuangan (Kaggle: *BudgetWise Personal Finance Dataset*)
+- `mona_budgetwise_cleaned.csv` — Hasil dataset yang telah dibersihkan
+- `Project Plan - DB16G003 .pdf` — Dokumen rencana proyek *capstone*
+- `requirements.txt` — Daftar dependensi Python untuk menjalankan aplikasi
 
 ---
 
