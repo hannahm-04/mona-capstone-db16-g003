@@ -45,13 +45,18 @@ Repositori proyek *capstone* **MONA (Money Organizer & Navigation Assistant)** u
 ---
 
 ## Struktur Repositori
-- `app.py` — Aplikasi dashboard interaktif Streamlit
+- `.devcontainer/` — Konfigurasi lingkungan pengembangan kontainer
+- `.gitignore` — Aturan pengecualian berkas Git
+- `DB16-G003 Tutorial Penggunaan ...` — Dokumen panduan penggunaan dashboard MONA
 - `DB16_G003_Data_Preprocessing_*.ipynb` — Notebook Google Colab (*cleaning*, EDA, dan rekomendasi)
+- `Presentasi_MONA_DB16-G003.pdf` — Materi presentasi *capstone*
+- `Project Brief - DB16-G003.pdf` — Dokumen ringkasan proyek *capstone*
+- `Project Plan - DB16G003.pdf` — Dokumen rencana proyek *capstone*
+- `README.md` — Dokumentasi utama repositori
+- `app.py` — Aplikasi dashboard interaktif Streamlit
 - `budgetwise_finance_dataset.csv` — Dataset mentah transaksi keuangan (Kaggle: *BudgetWise Personal Finance Dataset*)
 - `mona_budgetwise_cleaned.csv` — Hasil dataset yang telah dibersihkan
-- `Project Plan - DB16G003 .pdf` — Dokumen rencana proyek *capstone*
 - `requirements.txt` — Daftar dependensi Python untuk menjalankan aplikasi
-
 ---
 
 ## Cara Menjalankan
