@@ -8,14 +8,14 @@ Repositori proyek *capstone* **MONA (Money Organizer & Navigation Assistant)** u
 - **Johanes Rafael** (`B26B16D013`)
 
 ## Tautan Proyek
-- **Project Plan:** [Link Dokumen Project Plan](tambahkan tautan)
+- **Project Plan:** [Link Dokumen Project Plan](https://docs.google.com/document/d/1-V2IcCWP_V0CRHmncvLYycoUwHaQCAHK/edit)
 - **Dataset Mentah:** BudgetWise Personal Finance Dataset (`budgetwise_finance_dataset.csv`) — [Buka di Kaggle](https://www.kaggle.com/datasets/mohammedarfathr/budgetwise-personal-finance-dataset?select=budgetwise_finance_dataset.csv)
 - **Google Colab Notebook:** [Buka di Google Colab](https://colab.research.google.com/drive/1PkS-5ZHtSUq8ee7uOZj9zEOMRSibQE-O)
 - **Streamlit Dashboard:** [Link Streamlit](https://mona-capstone-db16-g003-f2udqnthwbqxhlfggvpjnr.streamlit.app/)
 - **Presentasi (PPT):** [Buka di Canva](https://canva.link/j8u12p3vskiihl1)
-- **Video Presentasi:** [Link Video Presentasi](tambahkan tautan video)
-- **Video Demo Produk:** [Link Video Demo](tambahkan tautan video)
-- **Project Brief:** [Link Dokumen Project Brief](tambahkan tautan video)
+- **Video Presentasi:** [Link Video Presentasi](https://youtu.be/c8sEScxbRMQ)
+- **Tutorial Penggunaan Produk:** [Link Dokumen Penggunaan Produk](https://docs.google.com/document/d/17Zc9rRxJbmqlTyez_N8s9gX3xkyEs3_CNi6crbfl2wE/edit?usp=sharing)
+- **Project Brief:** [Link Dokumen Project Brief](https://docs.google.com/document/d/121JkU9l3--ZwPEio7ah54OAMssX_XVCO/edit?usp=sharing&ouid=117303521817465807133&rtpof=true&sd=true)
 ---
 
 ## Fitur Utama
