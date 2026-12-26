@@ -58,5 +58,5 @@ Repositori proyek *capstone* **MONA (Money Organizer & Navigation Assistant)** u
 
 1. *Clone* repositori ini:
    ```bash
-   git clone [https://github.com/hannahm-04/mona-capstone-db16-g003.git](https://github.com/hannahm-04/mona-capstone-db16-g003.git)
+   git clone [https://github.com/hannahm-04/mona-capstone-db16-g003.git]
    cd mona-capstone-db16-g003
